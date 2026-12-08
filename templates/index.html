@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>4toBimestre - Reservas Deportivas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --fondo: #edf4f1;
+            --verde: #176b52;
+            --verde-oscuro: #0f4b3b;
+            --naranja: #f2a65a;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #edf4f1 0%, #f9fbfa 100%);
+            color: #1e2d28;
+        }
+        .navbar-proyecto {
+            background: var(--verde-oscuro);
+        }
+        .tarjeta {
+            border: 0;
+            border-radius: 18px;
+            box-shadow: 0 8px 28px rgba(36, 78, 64, 0.10);
+        }
+        .encabezado-tarjeta {
+            color: var(--verde);
+            font-weight: 700;
+        }
+        .btn-reserva {
+            background: var(--naranja);
+            color: #2b210f;
+            border: 0;
+            font-weight: 700;
+        }
+        .btn-reserva:hover {
+            background: #df8f3f;
+            color: #201708;
+        }
+        .badge-confirmada { background: #198754; }
+        .badge-completada { background: #0d6efd; }
+        .badge-cancelada { background: #6c757d; }
+        .tabla-wrap { min-height: 260px; }
+        #jsonRespuesta {
+            min-height: 180px;
+            max-height: 360px;
+            overflow: auto;
+            background: #17231f;
+            color: #d8f3e6;
+            border-radius: 10px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark navbar-proyecto py-3">
+        <div class="container">
+            <span class="navbar-brand fw-bold fs-4">4toBimestre</span>
+            <span id="estadoServidor" class="badge text-bg-secondary">Consultando servidor...</span>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <!-- Tarjetas informativas cargadas desde GET /api/config -->
+        <section class="row g-3 mb-4" aria-label="Estado del servidor">
+            <div class="col-md-4">
+                <article class="card tarjeta h-100">
+                    <div class="card-body">
+                        <small class="text-secondary">Horario permitido</small>
+                        <h3 id="horarioConfig" class="encabezado-tarjeta mb-0">--:--</h3>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="card tarjeta h-100">
+                    <div class="card-body">
+                        <small class="text-secondary">Cupo diario</small>
+                        <h3 id="cupoConfig" class="encabezado-tarjeta mb-0">-- reservas</h3>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="card tarjeta h-100">
+                    <div class="card-body">
+                        <small class="text-secondary">Operacion REST</small>
+                        <h3 id="modoConfig" class="encabezado-tarjeta mb-0">--</h3>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <!-- Formulario manual de entrada de una reserva -->
+            <aside class="col-lg-4">
+                <section class="card tarjeta">
+                    <div class="card-body p-4">
+                        <h2 class="encabezado-tarjeta fs-4 mb-3">Nueva reserva</h2>
+                        <form id="formReserva">
+                            <div class="mb-3">
+                                <label class="form-label" for="canchaId">Cancha</label>
+                                <select id="canchaId" class="form-select" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="nombreCliente">Nombre del cliente</label>
+                                <input id="nombreCliente" class="form-control" type="text" maxlength="100" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="telefonoCliente">Telefono</label>
+                                <input id="telefonoCliente" class="form-control" type="tel" maxlength="30" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-7 mb-3">
+                                    <label class="form-label" for="fechaReserva">Fecha</label>
+                                    <input id="fechaReserva" class="form-control" type="date" required>
+                                </div>
+                                <div class="col-5 mb-3">
+                                    <label class="form-label" for="horaReserva">Hora</label>
+                                    <input id="horaReserva" class="form-control" type="number" min="8" max="22" required>
+                                </div>
+                            </div>
+                            <button id="botonReservar" class="btn btn-reserva w-100" type="submit">
+                                Reservar Cancha
+                            </button>
+                        </form>
+                        <div id="alerta" class="mt-3" role="alert"></div>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Tabla principal de reservas -->
+            <section class="col-lg-8">
+                <article class="card tarjeta">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h2 class="encabezado-tarjeta fs-4 mb-3">Gestion de reservas</h2>
+                        <div class="d-flex flex-wrap gap-2 align-items-end">
+                            <div>
+                                <label class="form-label mb-1" for="filtroDeporte">Deporte</label>
+                                <select id="filtroDeporte" class="form-select form-select-sm">
+                                    <option value="">Todos</option>
+                                    <option value="Fútbol">Fútbol</option>
+                                    <option value="Básquet">Básquet</option>
+                                    <option value="Tenis">Tenis</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label mb-1" for="filtroFecha">Fecha</label>
+                                <input id="filtroFecha" class="form-control form-control-sm" type="date">
+                            </div>
+                            <button id="limpiarFiltros" class="btn btn-outline-secondary btn-sm mb-0" type="button">
+                                Limpiar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body px-4">
+                        <div class="tabla-wrap table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Cancha / Deporte</th>
+                                        <th>Cliente</th>
+                                        <th>Telefono</th>
+                                        <th>Fecha</th>
+                                        <th>Hora</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaReservas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </div>
+
+        <!-- Inspector para mostrar metodo, URL y respuesta JSON cruda -->
+        <section class="mt-4">
+            <div class="accordion tarjeta" id="acordeonInspector">
+                <div class="accordion-item border-0">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#contenidoInspector" aria-expanded="false">
+                            Inspector de API REST (JSON)
+                        </button>
+                    </h2>
+                    <div id="contenidoInspector" class="accordion-collapse collapse">
+                        <div class="accordion-body">
+                            <div id="ultimaPeticion" class="small fw-bold mb-2">Sin peticiones.</div>
+                            <pre id="jsonRespuesta">{}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Referencias reutilizadas por todas las operaciones de la interfaz.
+        const tablaReservas = document.getElementById("tablaReservas");
+        const selectorCancha = document.getElementById("canchaId");
+        const filtroDeporte = document.getElementById("filtroDeporte");
+        const filtroFecha = document.getElementById("filtroFecha");
+
+        /**
+         * Registra en el inspector la última solicitud y su respuesta JSON.
+         */
+        async function mostrarRespuestaInspector(metodo, url, respuesta) {
+            document.getElementById("ultimaPeticion").textContent = `${metodo} ${url}`;
+            try {
+                const datos = await respuesta.clone().json();
+                document.getElementById("jsonRespuesta").textContent =
+                    JSON.stringify(datos, null, 2);
+            } catch (error) {
+                document.getElementById("jsonRespuesta").textContent =
+                    await respuesta.clone().text();
+            }
+        }
+
+        /**
+         * Wrapper de fetch que aplica el mismo registro visual a todas las peticiones.
+         */
+        async function apiFetch(url, opciones = {}) {
+            const metodo = opciones.method || "GET";
+            const respuesta = await fetch(url, opciones);
+            await mostrarRespuestaInspector(metodo, url, respuesta);
+            return respuesta;
+        }
+
+        /**
+         * Lee la configuracion del servidor y actualiza tarjetas e estado superior.
+         */
+        async function cargarConfiguracion() {
+            const respuesta = await apiFetch("/api/config");
+            if (!respuesta.ok) {
+                throw new Error("No fue posible leer la configuracion.");
+            }
+            const datos = await respuesta.json();
+
+            document.getElementById("horarioConfig").textContent =
+                `${datos.HORARIO_APERTURA}:00 - ${datos.HORARIO_CIERRE}:00`;
+            document.getElementById("cupoConfig").textContent =
+                `${datos.MAX_RESERVAS_POR_DIA} reservas`;
+            document.getElementById("modoConfig").textContent =
+                datos.MODO_SOLO_LECTURA ? "Solo escritura bloqueada" : "Lectura y escritura";
+
+            const estadoServidor = document.getElementById("estadoServidor");
+            if (datos.MODO_SOLO_LECTURA) {
+                estadoServidor.className = "badge text-bg-danger";
+                estadoServidor.textContent = "Modo Solo Lectura";
+                document.getElementById("botonReservar").disabled = true;
+            } else {
+                estadoServidor.className = "badge text-bg-success";
+                estadoServidor.textContent = "Servidor Activo";
+                document.getElementById("botonReservar").disabled = false;
+            }
+
+            // Ajusta el limite visual del formulario a las reglas del servidor.
+            const horaReserva = document.getElementById("horaReserva");
+            horaReserva.min = datos.HORARIO_APERTURA;
+            horaReserva.max = datos.HORARIO_CIERRE - 1;
+        }
+
+        /**
+         * Carga canchas desde la API y las presenta con deporte y precio.
+         */
+        async function cargarCanchas() {
+            const respuesta = await apiFetch("/api/canchas");
+            if (!respuesta.ok) {
+                throw new Error("No fue posible cargar las canchas.");
+            }
+            const canchas = await respuesta.json();
+            selectorCancha.innerHTML = canchas.map(cancha => `
+                <option value="${cancha.id}">
+                    ${cancha.nombre} - ${cancha.deporte} - Gs. ${Number(cancha.precio_hora).toLocaleString("es-PY")}
+                </option>
+            `).join("");
+        }
+
+        /**
+         * Construye la URL con filtros opcionales y actualiza la tabla.
+         */
+        async function cargarReservas() {
+            const parametros = new URLSearchParams();
+            if (filtroDeporte.value) parametros.set("deporte", filtroDeporte.value);
+            if (filtroFecha.value) parametros.set("fecha", filtroFecha.value);
+
+            const url = "/api/reservas" + (parametros.toString() ? `?${parametros}` : "");
+            const respuesta = await apiFetch(url);
+            if (!respuesta.ok) {
+                throw new Error("No fue posible cargar las reservas.");
+            }
+            const reservas = await respuesta.json();
+
+            if (reservas.length === 0) {
+                tablaReservas.innerHTML = `
+                    <tr><td colspan="8" class="text-center text-secondary py-4">
+                        No hay reservas para los filtros seleccionados.
+                    </td></tr>`;
+                return;
+            }
+
+            tablaReservas.innerHTML = reservas.map(reserva => `
+                <tr>
+                    <td>${reserva.id}</td>
+                    <td><strong>${reserva.cancha_nombre}</strong><br>
+                        <small class="text-secondary">${reserva.deporte}</small>
+                    </td>
+                    <td>${escaparHtml(reserva.cliente_nombre)}</td>
+                    <td>${escaparHtml(reserva.cliente_telefono)}</td>
+                    <td>${reserva.fecha}</td>
+                    <td>${reserva.hora}:00</td>
+                    <td><span class="badge badge-${reserva.estado.toLowerCase()}">${reserva.estado}</span></td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <button class="btn btn-sm btn-primary"
+                                    onclick="completarReserva(${reserva.id})"
+                                    ${reserva.estado === "Cancelada" ? "disabled" : ""}>
+                                Completar
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    onclick="eliminarReserva(${reserva.id})">
+                                Eliminar
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        /**
+         * Evita insertar texto recibido del servidor como HTML.
+         */
+        function escaparHtml(texto) {
+            const elemento = document.createElement("span");
+            elemento.textContent = texto;
+            return elemento.innerHTML;
+        }
+
+        /**
+         * Muestra una notificacion Bootstrap dentro del formulario.
+         */
+        function mostrarAlerta(mensaje, tipo = "success") {
+            document.getElementById("alerta").innerHTML =
+                `<div class="alert alert-${tipo} py-2 mb-0">${escaparHtml(mensaje)}</div>`;
+        }
+
+        // Envio manual de una reserva mediante POST.
+        document.getElementById("formReserva").addEventListener("submit", async evento => {
+            evento.preventDefault();
+            const datos = {
+                cancha_id: Number(selectorCancha.value),
+                cliente_nombre: document.getElementById("nombreCliente").value,
+                cliente_telefono: document.getElementById("telefonoCliente").value,
+                fecha: document.getElementById("fechaReserva").value,
+                hora: Number(document.getElementById("horaReserva").value)
+            };
+
+            try {
+                const respuesta = await apiFetch("/api/reservas", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(datos)
+                });
+                const cuerpo = await respuesta.json();
+                if (!respuesta.ok) {
+                    mostrarAlerta(cuerpo.error || "No fue posible crear la reserva.", "danger");
+                    return;
+                }
+                mostrarAlerta(`Reserva ${cuerpo.id} creada correctamente.`);
+                evento.target.reset();
+                await cargarReservas();
+            } catch (error) {
+                mostrarAlerta("Error de conexion con el servidor.", "danger");
+            }
+        });
+
+        /**
+         * Marca una reserva como Completada usando PUT.
+         */
+        async function completarReserva(id) {
+            try {
+                const respuesta = await apiFetch(`/api/reservas/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ estado: "Completada" })
+                });
+                const cuerpo = await respuesta.json();
+                if (!respuesta.ok) {
+                    mostrarAlerta(cuerpo.error || "No fue posible completar la reserva.", "danger");
+                }
+                await cargarReservas();
+            } catch (error) {
+                mostrarAlerta("Error de conexion con el servidor.", "danger");
+            }
+        }
+
+        /**
+         * Elimina una reserva mediante DELETE, previa confirmacion del usuario.
+         */
+        async function eliminarReserva(id) {
+            if (!confirm(`¿Eliminar definitivamente la reserva ${id}?`)) return;
+            try {
+                const respuesta = await apiFetch(`/api/reservas/${id}`, {
+                    method: "DELETE"
+                });
+                const cuerpo = await respuesta.json();
+                if (!respuesta.ok) {
+                    mostrarAlerta(cuerpo.error || "No fue posible eliminar la reserva.", "danger");
+                } else {
+                    mostrarAlerta(cuerpo.mensaje);
+                }
+                await cargarReservas();
+            } catch (error) {
+                mostrarAlerta("Error de conexion con el servidor.", "danger");
+            }
+        }
+
+        // Los filtros generan nuevas consultas GET inmediatamente.
+        filtroDeporte.addEventListener("change", cargarReservas);
+        filtroFecha.addEventListener("change", cargarReservas);
+        document.getElementById("limpiarFiltros").addEventListener("click", () => {
+            filtroDeporte.value = "";
+            filtroFecha.value = "";
+            cargarReservas();
+        });
+
+        // Inicializacion al cargar la pagina.
+        document.getElementById("fechaReserva").value =
+            new Date().toISOString().slice(0, 10);
+
+        Promise.all([cargarConfiguracion(), cargarCanchas(), cargarReservas()])
+            .catch(error => {
+                mostrarAlerta("No fue posible iniciar todos los datos: " + error.message, "danger");
+            });
+    </script>
+</body>
+</html>
