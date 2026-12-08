@@ -7,86 +7,335 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
-            --fondo: #edf4f1;
-            --verde: #176b52;
-            --verde-oscuro: #0f4b3b;
-            --naranja: #f2a65a;
+            --fondo: #f3f6f4;
+            --superficie: #ffffff;
+            --verde: #147d5b;
+            --verde-oscuro: #103c32;
+            --verde-profundo: #0b2d26;
+            --texto: #18332c;
+            --texto-suave: #72817b;
+            --linea: #e5ece8;
+            --naranja: #f3b35b;
         }
+        * { box-sizing: border-box; }
         body {
             min-height: 100vh;
-            background: linear-gradient(145deg, #edf4f1 0%, #f9fbfa 100%);
-            color: #1e2d28;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
         }
         .navbar-proyecto {
-            background: var(--verde-oscuro);
+            background: var(--verde-profundo);
+            box-shadow: 0 3px 18px rgba(11, 45, 38, .14);
+        }
+        .marca {
+            display: inline-flex;
+            align-items: center;
+            gap: .75rem;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -.03em;
+        }
+        .marca-icono {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: var(--naranja);
+            color: var(--verde-profundo);
+            font-size: 1.15rem;
+            font-weight: 900;
+        }
+        .marca-texto { line-height: 1.05; }
+        .marca-texto small {
+            display: block;
+            margin-top: .25rem;
+            color: #a9c2b9;
+            font-size: .68rem;
+            font-weight: 500;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .estado-pill {
+            padding: .55rem .85rem;
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 999px;
+            font-size: .76rem;
+            letter-spacing: .02em;
         }
         .tarjeta {
-            border: 0;
+            border: 1px solid rgba(20, 62, 49, .06);
             border-radius: 18px;
-            box-shadow: 0 8px 28px rgba(36, 78, 64, 0.10);
+            background: var(--superficie);
+            box-shadow: 0 8px 28px rgba(28, 62, 49, .055);
+        }
+        .presentacion {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            border-radius: 22px;
+            background:
+                radial-gradient(circle at 88% 20%, rgba(243,179,91,.18), transparent 25%),
+                linear-gradient(120deg, #103c32 0%, #17664d 68%, #1b7656 100%);
+            color: white;
+            box-shadow: 0 14px 35px rgba(16, 60, 50, .15);
+        }
+        .presentacion::after {
+            position: absolute;
+            right: -56px;
+            bottom: -120px;
+            width: 290px;
+            height: 290px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            box-shadow: 0 0 0 28px rgba(255,255,255,.035), 0 0 0 58px rgba(255,255,255,.025);
+            content: "";
+            pointer-events: none;
+        }
+        .presentacion-contenido { position: relative; z-index: 1; }
+        .presentacion-etiqueta {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            margin-bottom: .8rem;
+            color: #d7eee3;
+            font-size: .74rem;
+            font-weight: 700;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+        .presentacion h1 {
+            max-width: 700px;
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 750;
+            letter-spacing: -.045em;
+        }
+        .presentacion p {
+            max-width: 600px;
+            margin: .75rem 0 0;
+            color: #c4ddd2;
+            font-size: .98rem;
+        }
+        .seccion-etiqueta {
+            color: var(--verde);
+            font-size: .69rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
         }
         .encabezado-tarjeta {
-            color: var(--verde);
-            font-weight: 700;
+            color: var(--texto);
+            font-weight: 750;
+            letter-spacing: -.025em;
         }
+        .texto-ayuda { color: var(--texto-suave); }
+        .tarjeta-config {
+            position: relative;
+            overflow: hidden;
+            min-height: 112px;
+            padding: 1.25rem 1.35rem;
+        }
+        .tarjeta-config::before {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: var(--verde);
+            content: "";
+        }
+        .config-titulo {
+            color: var(--texto-suave);
+            font-size: .74rem;
+            font-weight: 650;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .config-valor {
+            margin: .45rem 0 0;
+            color: var(--texto);
+            font-size: 1.25rem;
+            font-weight: 750;
+            letter-spacing: -.03em;
+        }
+        .cabecera-panel {
+            padding: 1.35rem 1.5rem;
+            border-bottom: 1px solid var(--linea);
+        }
+        .cuerpo-panel { padding: 1.5rem; }
+        .form-label {
+            color: #41564e;
+            font-size: .8rem;
+            font-weight: 650;
+        }
+        .form-control, .form-select {
+            min-height: 44px;
+            border-color: #dfe8e3;
+            border-radius: 10px;
+            color: var(--texto);
+            font-size: .88rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #67ad8f;
+            box-shadow: 0 0 0 .2rem rgba(20,125,91,.12);
+        }
+        .input-hora { min-height: 38px; }
         .btn-reserva {
+            min-height: 47px;
+            border-radius: 10px;
             background: var(--naranja);
-            color: #2b210f;
+            color: #263a30;
             border: 0;
-            font-weight: 700;
+            font-size: .88rem;
+            font-weight: 750;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
         }
         .btn-reserva:hover {
-            background: #df8f3f;
-            color: #201708;
+            transform: translateY(-1px);
+            background: #f5a83e;
+            color: #263a30;
+            box-shadow: 0 6px 15px rgba(211, 140, 48, .2);
         }
-        .badge-confirmada { background: #198754; }
-        .badge-completada { background: #0d6efd; }
-        .badge-cancelada { background: #6c757d; }
+        .btn-reserva:disabled { opacity: .55; }
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: .65rem;
+        }
+        .filtros .form-select, .filtros .form-control {
+            min-width: 150px;
+            min-height: 38px;
+            border-radius: 9px;
+        }
         .tabla-wrap { min-height: 260px; }
+        .tabla-reservas { margin: 0; font-size: .83rem; }
+        .tabla-reservas thead th {
+            padding: .85rem .75rem;
+            border-bottom: 1px solid var(--linea);
+            color: #809088;
+            font-size: .68rem;
+            font-weight: 750;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .tabla-reservas tbody td {
+            padding: .9rem .75rem;
+            border-color: #edf1ee;
+            vertical-align: middle;
+        }
+        .tabla-reservas tbody tr:last-child td { border-bottom: 0; }
+        .id-reserva {
+            color: #87958e;
+            font-size: .75rem;
+            font-weight: 700;
+        }
+        .deporte-texto {
+            display: inline-block;
+            margin-top: .18rem;
+            color: var(--texto-suave);
+            font-size: .73rem;
+        }
+        .badge-confirmada, .badge-completada, .badge-cancelada {
+            padding: .43rem .62rem;
+            border-radius: 999px;
+            font-size: .68rem;
+            font-weight: 700;
+        }
+        .badge-confirmada { background: #e5f5ec; color: #18764a; }
+        .badge-completada { background: #e8f0ff; color: #315eb8; }
+        .badge-cancelada { background: #edf0ef; color: #68756f; }
+        .acciones .btn { border-radius: 8px; font-size: .72rem; white-space: nowrap; }
+        .acciones .btn-primary { background: #176b52; border-color: #176b52; }
+        .acciones .btn-primary:hover { background: #0f4b3b; }
+        .accordion-item { overflow: hidden; border-radius: 18px !important; }
+        .accordion-button {
+            padding: 1.15rem 1.4rem;
+            color: var(--texto);
+            font-size: .9rem;
+            font-weight: 700;
+        }
+        .accordion-button:not(.collapsed) {
+            background: #f8fbf9;
+            color: var(--verde-oscuro);
+            box-shadow: none;
+        }
         #jsonRespuesta {
             min-height: 180px;
             max-height: 360px;
+            margin: 0;
+            padding: 1rem;
             overflow: auto;
-            background: #17231f;
-            color: #d8f3e6;
-            border-radius: 10px;
+            background: #10251f;
+            color: #bce7d0;
+            border: 1px solid #24463a;
+            border-radius: 12px;
+            font-size: .79rem;
             white-space: pre-wrap;
+        }
+        #ultimaPeticion { color: #50665c; }
+        #alerta:empty { display: none; }
+        .pie-pagina {
+            padding: 1.6rem 0 2rem;
+            color: #87958e;
+            font-size: .75rem;
+            text-align: center;
+        }
+        @media (max-width: 767.98px) {
+            .presentacion { border-radius: 17px; }
+            .tarjeta-config { min-height: 98px; }
+            .cuerpo-panel { padding: 1.15rem; }
+            .cabecera-panel { padding: 1.15rem; }
+            .filtros > div { flex: 1 1 130px; }
+            .filtros .form-select, .filtros .form-control { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
         }
     </style>
 </head>
 <body>
     <nav class="navbar navbar-dark navbar-proyecto py-3">
         <div class="container">
-            <span class="navbar-brand fw-bold fs-4">4toBimestre</span>
-            <span id="estadoServidor" class="badge text-bg-secondary">Consultando servidor...</span>
+            <div class="marca" aria-label="LautiReservas67">
+                <span class="marca-icono" aria-hidden="true">4B</span>
+                <span class="marca-texto fw-bold fs-5">LautiReservas67<small>Centro deportivo</small></span>
+            </div>
+            <span id="estadoServidor" class="badge text-bg-secondary estado-pill">Consultando servidor...</span>
         </div>
     </nav>
 
     <main class="container py-4">
+        <section class="presentacion mb-4">
+            <div class="presentacion-contenido">
+                <div class="presentacion-etiqueta"><span aria-hidden="true">●</span> Reservas deportivas</div>
+                <h1>Tu próximo partido empieza aquí.</h1>
+                <p>Administra turnos, consulta disponibilidad y organiza las reservas de tus canchas desde un solo lugar.</p>
+            </div>
+        </section>
+
         <!-- Tarjetas informativas cargadas desde GET /api/config -->
         <section class="row g-3 mb-4" aria-label="Estado del servidor">
             <div class="col-md-4">
-                <article class="card tarjeta h-100">
-                    <div class="card-body">
-                        <small class="text-secondary">Horario permitido</small>
-                        <h3 id="horarioConfig" class="encabezado-tarjeta mb-0">--:--</h3>
-                    </div>
+                <article class="card tarjeta tarjeta-config h-100">
+                    <div class="config-titulo">Horario de atención</div>
+                    <h3 id="horarioConfig" class="config-valor">--:--</h3>
                 </article>
             </div>
             <div class="col-md-4">
-                <article class="card tarjeta h-100">
-                    <div class="card-body">
-                        <small class="text-secondary">Cupo diario</small>
-                        <h3 id="cupoConfig" class="encabezado-tarjeta mb-0">-- reservas</h3>
-                    </div>
+                <article class="card tarjeta tarjeta-config h-100">
+                    <div class="config-titulo">Cupo máximo por día</div>
+                    <h3 id="cupoConfig" class="config-valor">-- reservas</h3>
                 </article>
             </div>
             <div class="col-md-4">
-                <article class="card tarjeta h-100">
-                    <div class="card-body">
-                        <small class="text-secondary">Operacion REST</small>
-                        <h3 id="modoConfig" class="encabezado-tarjeta mb-0">--</h3>
-                    </div>
+                <article class="card tarjeta tarjeta-config h-100">
+                    <div class="config-titulo">Modo del servidor</div>
+                    <h3 id="modoConfig" class="config-valor">--</h3>
                 </article>
             </div>
         </section>
@@ -95,8 +344,12 @@
             <!-- Formulario manual de entrada de una reserva -->
             <aside class="col-lg-4">
                 <section class="card tarjeta">
-                    <div class="card-body p-4">
-                        <h2 class="encabezado-tarjeta fs-4 mb-3">Nueva reserva</h2>
+                    <div class="cabecera-panel">
+                        <div class="seccion-etiqueta mb-1">Agenda</div>
+                        <h2 class="encabezado-tarjeta fs-4 mb-1">Nueva reserva</h2>
+                        <div class="texto-ayuda small">Completa los datos para apartar una cancha.</div>
+                    </div>
+                    <div class="cuerpo-panel">
                         <form id="formReserva">
                             <div class="mb-3">
                                 <label class="form-label" for="canchaId">Cancha</label>
@@ -117,7 +370,7 @@
                                 </div>
                                 <div class="col-5 mb-3">
                                     <label class="form-label" for="horaReserva">Hora</label>
-                                    <input id="horaReserva" class="form-control" type="number" min="8" max="22" required>
+                                    <input id="horaReserva" class="form-control input-hora" type="number" min="8" max="22" required>
                                 </div>
                             </div>
                             <button id="botonReservar" class="btn btn-reserva w-100" type="submit">
@@ -132,11 +385,15 @@
             <!-- Tabla principal de reservas -->
             <section class="col-lg-8">
                 <article class="card tarjeta">
-                    <div class="card-header bg-white border-0 pt-4 px-4">
-                        <h2 class="encabezado-tarjeta fs-4 mb-3">Gestion de reservas</h2>
-                        <div class="d-flex flex-wrap gap-2 align-items-end">
+                    <div class="cabecera-panel">
+                        <div class="mb-3">
+                            <div class="seccion-etiqueta mb-1">Panel de control</div>
+                            <h2 class="encabezado-tarjeta fs-4 mb-1">Gestión de reservas</h2>
+                            <div class="texto-ayuda small">Consulta y administra los turnos registrados.</div>
+                        </div>
+                        <div class="filtros">
                             <div>
-                                <label class="form-label mb-1" for="filtroDeporte">Deporte</label>
+                                <label class="form-label mb-1" for="filtroDeporte">Filtrar por deporte</label>
                                 <select id="filtroDeporte" class="form-select form-select-sm">
                                     <option value="">Todos</option>
                                     <option value="Fútbol">Fútbol</option>
@@ -145,7 +402,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="form-label mb-1" for="filtroFecha">Fecha</label>
+                                <label class="form-label mb-1" for="filtroFecha">Filtrar por fecha</label>
                                 <input id="filtroFecha" class="form-control form-control-sm" type="date">
                             </div>
                             <button id="limpiarFiltros" class="btn btn-outline-secondary btn-sm mb-0" type="button">
@@ -153,9 +410,9 @@
                             </button>
                         </div>
                     </div>
-                    <div class="card-body px-4">
+                    <div class="card-body p-0">
                         <div class="tabla-wrap table-responsive">
-                            <table class="table table-hover align-middle">
+                            <table class="table table-hover align-middle tabla-reservas">
                                 <thead>
                                     <tr>
                                         <th>ID</th>
@@ -195,6 +452,7 @@
                 </div>
             </div>
         </section>
+        <footer class="pie-pagina">4toBimestre <span aria-hidden="true">·</span> Gestión de reservas deportivas</footer>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -305,9 +563,9 @@
 
             tablaReservas.innerHTML = reservas.map(reserva => `
                 <tr>
-                    <td>${reserva.id}</td>
+                    <td><span class="id-reserva">#${reserva.id}</span></td>
                     <td><strong>${reserva.cancha_nombre}</strong><br>
-                        <small class="text-secondary">${reserva.deporte}</small>
+                        <small class="deporte-texto">${reserva.deporte}</small>
                     </td>
                     <td>${escaparHtml(reserva.cliente_nombre)}</td>
                     <td>${escaparHtml(reserva.cliente_telefono)}</td>
@@ -315,7 +573,7 @@
                     <td>${reserva.hora}:00</td>
                     <td><span class="badge badge-${reserva.estado.toLowerCase()}">${reserva.estado}</span></td>
                     <td>
-                        <div class="d-flex gap-1">
+                        <div class="d-flex gap-1 acciones">
                             <button class="btn btn-sm btn-primary"
                                     onclick="completarReserva(${reserva.id})"
                                     ${reserva.estado === "Cancelada" ? "disabled" : ""}>

@@ -60,22 +60,4 @@ Edite `config.py` y reinicie `python app.py`:
 | PUT | `/api/reservas/<id>` | Actualiza datos o estado |
 | DELETE | `/api/reservas/<id>` | Elimina una reserva |
 
-Ejemplo de cuerpo JSON para `POST`:
 
-```json
-{
-  "cancha_id": 1,
-  "cliente_nombre": "Ana Lopez",
-  "cliente_telefono": "595981000000",
-  "fecha": "2026-12-08",
-  "hora": 18
-}
-```
-
-Ejemplo de cuerpo JSON para `PUT`:
-
-```json
-{
-  "estado": "Completada"
-}
-```
